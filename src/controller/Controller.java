@@ -63,41 +63,31 @@ public class Controller {
 
     private void createGraph() {
 
-        int size = viewer.readInt(
-                "Ingrese el número de vértices: ");
+        int vertexSize = viewer.readInt("Ingrese el número de vértices: ");
 
-        int[][] matrix = new int[size][size];
+        // ✅ La matriz de adyacencia es siempre cuadrada: N x N
+        int[][] matrix = new int[vertexSize][vertexSize];
 
-        viewer.showMessage(
-                "\nIngrese los pesos de la matriz.");
+        viewer.showMessage("\nIngrese los pesos de la matriz.");
+        viewer.showMessage("Use 0 si no existe conexión, o el peso si existe.");
 
-        viewer.showMessage(
-                "Use -1 si no existe conexión.");
-
-        for (int i = 0; i < size; i++) {
-
-            for (int j = 0; j < size; j++) {
+        for (int i = 0; i < vertexSize; i++) {
+            for (int j = 0; j < vertexSize; j++) {
 
                 if (i == j) {
-                    matrix[i][j] = 0;
+                    matrix[i][j] = 0; // Diagonal principal siempre 0
                     continue;
                 }
 
-                int value = viewer.readInt(
-                        "Peso [" + i + "][" + j + "]: ");
+                int value = viewer.readInt("Peso [" + i + "][" + j + "]: ");
 
-                if (value == -1) {
-                    matrix[i][j] = Integer.MAX_VALUE;
-                } else {
-                    matrix[i][j] = value;
-                }
+                // ✅ -1 representa "sin conexión" → Integer.MAX_VALUE internamente
+                matrix[i][j] = (value == -1) ? Integer.MAX_VALUE : value;
             }
         }
 
         graph = new GraphModel(matrix);
-
-        viewer.showMessage(
-                "\nGrafo creado correctamente.");
+        viewer.showMessage("\nGrafo creado correctamente.");
     }
 
     private void showMatrix() {
@@ -132,54 +122,47 @@ public class Controller {
     private void findShortestPath() {
 
         if (graph == null) {
-            viewer.showMessage(
-                    "Primero debe crear un grafo.");
+            viewer.showMessage("Primero debe crear un grafo.");
             return;
         }
 
-        int source = viewer.readInt(
-                "Vértice origen: ");
+        int source = viewer.readInt("Vértice origen: ");
+        int destination = viewer.readInt("Vértice destino: ");
 
-        int destination = viewer.readInt(
-                "Vértice destino: ");
+        try {
+            String path = graph.getShortestPathAsString(source, destination);
+            viewer.showMessage("\nRuta mínima: " + path);
 
-        String path =
-                graph.getShortestPathAsString(
-                        source,
-                        destination);
-
-        viewer.showMessage(
-                "\nRuta mínima: " + path);
+        } catch (IllegalArgumentException e) {
+            viewer.showMessage("\nError: " + e.getMessage()
+                    + " El grafo tiene vértices del 0 al "
+                    + (graph.getSize() - 1) + ".");
+        }
     }
 
     private void findShortestDistance() {
 
         if (graph == null) {
-            viewer.showMessage(
-                    "Primero debe crear un grafo.");
+            viewer.showMessage("Primero debe crear un grafo.");
             return;
         }
 
-        int source = viewer.readInt(
-                "Vértice origen: ");
+        int source = viewer.readInt("Vértice origen: ");
+        int destination = viewer.readInt("Vértice destino: ");
 
-        int destination = viewer.readInt(
-                "Vértice destino: ");
+        try {
+            int distance = graph.getShortestDistance(source, destination);
 
-        int distance =
-                graph.getShortestDistance(
-                        source,
-                        destination);
+            if (distance == Integer.MAX_VALUE) {
+                viewer.showMessage("\nNo existe una ruta entre los vértices.");
+            } else {
+                viewer.showMessage("\nDistancia mínima: " + distance);
+            }
 
-        if (distance == Integer.MAX_VALUE) {
-
-            viewer.showMessage(
-                    "\nNo existe una ruta entre los vértices.");
-
-        } else {
-
-            viewer.showMessage(
-                    "\nDistancia mínima: " + distance);
+        } catch (IllegalArgumentException e) {
+            viewer.showMessage("\nError: " + e.getMessage()
+                    + " El grafo tiene vértices del 0 al "
+                    + (graph.getSize() - 1) + ".");
         }
     }
 }

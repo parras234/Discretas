@@ -40,6 +40,8 @@ public class GraphModel {
      * Retorna la ruta mínima como lista de vértices.
      */
     public List<Integer> getShortestPath(int source, int destination) {
+        validateVertex(source);
+        validateVertex(destination);
         DijkstraResult result = runDijkstra(source);
         return buildPath(result.previous, source, destination);
     }
@@ -100,8 +102,7 @@ public class GraphModel {
                         && !visited[neighbor]
                         && distances[current] != Integer.MAX_VALUE) {
 
-                    int newDistance =
-                            distances[current] + adjacencyMatrix[current][neighbor];
+                    int newDistance = distances[current] + adjacencyMatrix[current][neighbor];
 
                     if (newDistance < distances[neighbor]) {
                         distances[neighbor] = newDistance;
@@ -137,8 +138,8 @@ public class GraphModel {
      * Reconstruye la ruta a partir del vector previous.
      */
     private List<Integer> buildPath(int[] previous,
-                                    int source,
-                                    int destination) {
+            int source,
+            int destination) {
 
         List<Integer> path = new ArrayList<>();
 
